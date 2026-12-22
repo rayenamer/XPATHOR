@@ -1,8 +1,12 @@
 <div align="center">
 
-# THUNDER-X
+# THUNDER-X 
 
-**A URL and a sentence in, a verified, actionable XPath out.**
+### An open-source, local-first natural-language-to-XPath engine.
+
+**A URL and a sentence in → a verified, actionable XPath out.**
+
+No external LLM APIs. No cloud dependency. Just describe what you want.
 
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
