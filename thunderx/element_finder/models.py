@@ -27,8 +27,3 @@ class FindResult(BaseModel):
     reason: str | None = None                # when not found / ambiguous: "2 elements say 'Save', which one?"
     steps: list[str] = []                    # what each part did, in order (the node timeline)
     parsed: ParsedInstruction | None = None  # how the instruction was read
-
-
-class FindRequest(BaseModel):
-    parsed: ParsedInstruction    # nl_parser's output
-    elements: list[PageElement]  # page_extractor's output

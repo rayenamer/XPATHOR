@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 Action = Literal["click", "double_click", "right_click", "hover", "type", "select", "check", "uncheck"]
 Relation = Literal["within", "near", "above", "below", "left_of", "right_of"]
@@ -31,6 +31,3 @@ class ParsedInstruction(BaseModel):
     hint: Hint | None = None
     value: str | None = None      # text to type / option to pick: "john", "France"
 
-
-class ParseRequest(BaseModel):
-    instruction: str = Field(min_length=1, examples=["Hover over ok under Employee section"])

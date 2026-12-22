@@ -1,4 +1,4 @@
-"""LogsDb endpoints, mounted by thunderx/main.py: read and clean up the history."""
+"""LogsDb endpoints, mounted by thunderx/main.py: read the history, delete a session."""
 
 from fastapi import APIRouter, HTTPException, Response
 
@@ -47,18 +47,3 @@ def delete_session(session_id: str) -> dict:
         raise HTTPException(404, f"no session {session_id}")
     return {"deleted": session_id}
 
-
-@router.delete("/prompts/{prompt_id}")
-def delete_prompt(prompt_id: int) -> dict:
-    """The prompt and its runs."""
-    if not logs.delete_prompt(prompt_id):
-        raise HTTPException(404, f"no prompt {prompt_id}")
-    return {"deleted": prompt_id}
-
-
-@router.delete("/runs/{run_id}")
-def delete_run(run_id: int) -> dict:
-    """The run, its steps and its screenshot."""
-    if not logs.delete_run(run_id):
-        raise HTTPException(404, f"no run {run_id}")
-    return {"deleted": run_id}

@@ -9,10 +9,9 @@ It runs before the direct matcher and removes the elements that don't fit the hi
 When the hint can't be found on the page, nothing is kept, and the reason says why.
 """
 
+from thunderx.element_finder.helpers import contains_words, distance, has_role, says
 from thunderx.element_finder.models import Context
-from thunderx.nl_parser.helpers import contains_words
 from thunderx.nl_parser.models import Hint
-from thunderx.page_extractor.helpers import distance, has_role, says
 from thunderx.page_extractor.models import PageElement
 
 NEAR_DISTANCE = 200  # pixels between centers to count as "next to"

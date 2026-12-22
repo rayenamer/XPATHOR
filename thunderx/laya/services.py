@@ -1,4 +1,4 @@
-"""Laya: pick one element when element_finder's rules couldn't (design step 4).
+"""Laya: pick one element when element_finder's rules couldn't.
 
 Takes element_finder's result and chooses among its `candidates`:
     ambiguous   the 2+ elements the direct matcher found
@@ -27,7 +27,7 @@ SHORTLIST_SIZE = h.BROWSER_SHORTLIST_SIZE if LAYA_MODEL == "browser" else h.SHOR
 LAYA_API_KEY = os.environ.get("LAYA_API_KEY")
 TIMEOUT_SECONDS = 10
 
-# τ (design step 5). Placeholder until it is set from the dev set (design §3.4).
+# τ: below it, Laya's pick is not trusted. A placeholder until it is tuned on the benchmark.
 MIN_CONFIDENCE = 0.3
 TOP_FOR_LLM = 5
 

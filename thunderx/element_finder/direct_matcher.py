@@ -5,12 +5,12 @@
     "Click ok"  (two "ok" on page)  ->  can't choose                                -> ambiguous
     "Click sign in" (page says "Log in") -> nothing says "sign in"                  -> not_found
 
-Ambiguous and not_found go to the next step (shortlist, Laya, LLM: design step 4).
+Ambiguous and not_found go on to Laya (thunderx/laya).
 """
 
+from thunderx.element_finder.helpers import describe, has_role, says
 from thunderx.element_finder.models import FindResult
 from thunderx.nl_parser.models import ParsedInstruction, Target
-from thunderx.page_extractor.helpers import describe, has_role, says
 from thunderx.page_extractor.models import PageElement
 
 # Actions done on a control: prefer elements you can actually click or type in.
@@ -67,8 +67,7 @@ def found(element: PageElement) -> FindResult:
     return FindResult(
         status="found",
         element=element,
-        # hard coded confidence LOOL 
-        confidence=1.0,
+        confidence=1.0,  # one element says exactly the text: nothing to doubt
         route="direct_matcher",
         steps=[f"direct matcher: 1 match -> {describe(element)}"],
     )

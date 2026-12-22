@@ -28,7 +28,7 @@ export function closeSession(sessionId) {
 }
 
 export function navigate(sessionId, url) {
-  return request("POST", `/page-extractor/sessions/${sessionId}/navigate`, { url });
+  return request("POST", `/sessions/${sessionId}/navigate`, { url });
 }
 
 // Runs the whole pipeline for one step, on the page as the session's window shows it now.

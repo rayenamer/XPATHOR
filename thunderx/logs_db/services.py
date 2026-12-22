@@ -13,7 +13,7 @@ Change it with the THUNDERX_LOGS_DB environment variable.
     add_steps(run.id, ["direct matcher: 1 match -> <a>About us</a>", ...])
     save_screenshot(run.id, base64_jpeg)
 
-Deleting a row deletes everything under it (a session takes its prompts, their runs, steps, screenshots).
+Deleting a session deletes everything under it: its prompts, their runs, steps and screenshots.
 """
 
 import base64
@@ -81,11 +81,6 @@ def list_sessions() -> list[Session]:
         return list(db.exec(select(Session).order_by(Session.opened_at.desc())))
 
 
-def update_session(session_id: str, **changes) -> Session | None:
-    """update_session("a1b2c3d4", title="Airbnb") -> the updated session, None if there's no such session."""
-    return update(Session, session_id, changes)
-
-
 def close_session(session_id: str) -> Session | None:
     """Mark the session's browser window as closed (the session and its history stay)."""
     return update(Session, session_id, {"closed_at": now()})
@@ -124,11 +119,6 @@ def create_prompt(session_id: str, position: int, instruction: str) -> Prompt:
     return add(Prompt(session_id=session_id, position=position, instruction=instruction))
 
 
-def get_prompt(prompt_id: int) -> Prompt | None:
-    with open_db() as db:
-        return db.get(Prompt, prompt_id)
-
-
 def find_prompt(session_id: str, position: int) -> Prompt | None:
     """The prompt at this place in the session's chain, if there is one."""
     with open_db() as db:
@@ -149,17 +139,6 @@ def update_prompt(prompt_id: int, **changes) -> Prompt | None:
     return update(Prompt, prompt_id, changes)
 
 
-def delete_prompt(prompt_id: int) -> bool:
-    """Delete the prompt and its runs. False if there was no such prompt."""
-    with open_db() as db:
-        prompt = db.get(Prompt, prompt_id)
-        if prompt is None:
-            return False
-        delete_prompt_rows(db, prompt)
-        db.commit()
-        return True
-
-
 # ── runs ────────────────────────────────────────────────────────────────────
 
 def create_run(prompt_id: int, instruction: str, mode: str, status: str, **fields) -> Run:
@@ -177,34 +156,6 @@ def list_runs(prompt_id: int) -> list[Run]:
     with open_db() as db:
         query = select(Run).where(Run.prompt_id == prompt_id).order_by(Run.started_at.desc())
         return list(db.exec(query))
-
-
-def list_session_runs(session_id: str) -> list[Run]:
-    """All the runs of a session, newest first (through their prompts)."""
-    with open_db() as db:
-        query = (
-            select(Run)
-            .join(Prompt, Prompt.id == Run.prompt_id)
-            .where(Prompt.session_id == session_id)
-            .order_by(Run.started_at.desc())
-        )
-        return list(db.exec(query))
-
-
-def update_run(run_id: int, **changes) -> Run | None:
-    """update_run(12, status="failed", reason="...") -> the updated run, None if there's no such run."""
-    return update(Run, run_id, changes)
-
-
-def delete_run(run_id: int) -> bool:
-    """Delete the run, its steps and its screenshot. False if there was no such run."""
-    with open_db() as db:
-        run = db.get(Run, run_id)
-        if run is None:
-            return False
-        delete_run_rows(db, run)
-        db.commit()
-        return True
 
 
 # ── steps ───────────────────────────────────────────────────────────────────
@@ -230,20 +181,6 @@ def list_steps(run_id: int) -> list[Step]:
     with open_db() as db:
         query = select(Step).where(Step.run_id == run_id).order_by(Step.position)
         return list(db.exec(query))
-
-
-def update_step(step_id: int, **changes) -> Step | None:
-    return update(Step, step_id, changes)
-
-
-def delete_step(step_id: int) -> bool:
-    with open_db() as db:
-        step = db.get(Step, step_id)
-        if step is None:
-            return False
-        db.delete(step)
-        db.commit()
-        return True
 
 
 def split_line(line: str) -> tuple[str, str]:
@@ -293,14 +230,6 @@ def get_screenshot(run_id: int) -> Screenshot | None:
         return db.get(Screenshot, run_id)
 
 
-def screenshot_base64(run_id: int) -> str | None:
-    """The run's screenshot as base64, the way the UI shows it. None if there's none."""
-    screenshot = get_screenshot(run_id)
-    if screenshot is None:
-        return None
-    return base64.b64encode(screenshot.image).decode()
-
-
 def has_screenshot(run_id: int) -> bool:
     """Without loading the image."""
     with open_db() as db:
@@ -311,16 +240,6 @@ def screenshot_highlight(run_id: int) -> dict | None:
     """The element's box on the run's screenshot, without loading the image."""
     with open_db() as db:
         return db.exec(select(Screenshot.highlight).where(Screenshot.run_id == run_id)).first()
-
-
-def delete_screenshot(run_id: int) -> bool:
-    with open_db() as db:
-        screenshot = db.get(Screenshot, run_id)
-        if screenshot is None:
-            return False
-        db.delete(screenshot)
-        db.commit()
-        return True
 
 
 # ── history: a session and everything under it ──────────────────────────────

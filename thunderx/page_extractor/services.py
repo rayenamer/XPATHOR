@@ -1,13 +1,11 @@
 """Core logic: open a browser window with browser-use and list the elements of the page.
 
-One window per session, kept open between steps (design §5): node 2 runs
-on the page node 1 left behind.
+One window per session, kept open between steps: step 2 runs
+on the page step 1 left behind.
 
     session = await open_session("https://opensource-demo.orangehrmlive.com")
     page = await extract(session.session_id)
     await close_session(session.session_id)
-
-For saved pages (test cases), extract_once() opens a hidden window, reads the page and closes it.
 """
 
 from uuid import uuid4
@@ -51,30 +49,9 @@ async def session_info(session_id: str) -> SessionInfo:
     return SessionInfo(session_id=session_id, url=url, title=title)
 
 
-async def extract(session_id: str, only_visible: bool = False) -> PageSnapshot:
+async def extract(session_id: str) -> PageSnapshot:
     """List the elements of the page as it is right now in the session's window."""
-    browser = get_browser(session_id)
-    snapshot = await read_page(browser)
-    snapshot.session_id = session_id
-
-    if only_visible:
-        visible = []
-        for element in snapshot.elements:
-            if element.visible:
-                visible.append(element)
-        snapshot.elements = visible
-    return snapshot
-
-
-async def extract_once(url: str) -> PageSnapshot:
-    """Open a hidden window on `url`, list its elements, close it. For saved pages: file:///..."""
-    browser = BrowserSession(headless=True, keep_alive=True, highlight_elements=False)
-    await browser.start()
-    try:
-        await browser.navigate_to(url)
-        return await read_page(browser)
-    finally:
-        await browser.kill()
+    return await read_page(get_browser(session_id))
 
 
 async def read_page(browser: BrowserSession) -> PageSnapshot:

@@ -5,12 +5,11 @@ import Sidebar from "./components/Sidebar.jsx";
 import Home from "./components/Home.jsx";
 import OpenPage from "./components/OpenPage.jsx";
 import SessionHeader from "./components/SessionHeader.jsx";
-import NodeChain from "./components/NodeChain.jsx";
-import NodeDetail from "./components/NodeDetail.jsx";
+import StepList from "./components/StepList.jsx";
 import Navigator from "./components/Navigator.jsx";
 
-// A session = one browser window + a chain of nodes (design §5), recorded in LogsDb.
-// A node = one instruction, its status and its latest result (with its screenshot and steps).
+// A session = one browser window + its list of steps ("nodes"), recorded in LogsDb.
+// A node = one instruction, its status and its latest result (with its screenshot and timeline).
 // Mode: "validate" checks each XPath only; "act" also does the action, so each node
 // runs on the page the previous one left behind.
 // A closed session (its window is gone) can be looked at, or reopened in a new window.
@@ -114,7 +113,7 @@ export default function App() {
     setSelectedNodeId(node.id);
   }
 
-  // Editing a node makes it and every node after it stale: their page depended on it (design §5.3).
+  // Editing a node makes it and every node after it stale: their page depended on it.
   function editNode(nodeId, prompt) {
     changeSession(session.id, (s) => {
       const index = s.nodes.findIndex((n) => n.id === nodeId);
@@ -214,27 +213,20 @@ export default function App() {
             {session.nodes === null ? (
               <p className="muted">Loading the session's history…</p>
             ) : (
-              <>
-                <NodeChain
+              <div className="workspace">
+                <StepList
                   nodes={nodes}
                   selectedId={selectedNodeId}
+                  busy={busy}
+                  readOnly={session.closed}
                   onSelect={setSelectedNodeId}
-                  onAdd={session.closed ? null : addNode}
+                  onAdd={addNode}
+                  onEdit={editNode}
+                  onRun={runNode}
                 />
-                <div className="workspace">
-                  <NodeDetail
-                    key={selectedNode?.id ?? "none"} /* a new step slides in instead of swapping in place */
-                    node={selectedNode}
-                    index={nodes.indexOf(selectedNode)}
-                    busy={busy}
-                    readOnly={session.closed}
-                    onRun={runNode}
-                    onEdit={editNode}
-                  />
-                  {/* The selected step's own screenshot, or the latest one */}
-                  <Navigator url={shownResult?.url ?? session.url} result={shownResult} />
-                </div>
-              </>
+                {/* The selected step's own screenshot, or the latest one */}
+                <Navigator url={shownResult?.url ?? session.url} result={shownResult} />
+              </div>
             )}
           </>
         )}
