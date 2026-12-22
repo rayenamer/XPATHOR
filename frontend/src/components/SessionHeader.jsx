@@ -1,3 +1,5 @@
+import { formatDate } from "../format.js";
+
 const MODES = [
   { id: "validate", label: "Validate", hint: "Check each XPath, touch nothing" },
   { id: "act", label: "Act", hint: "Also do each action: the next step runs on the page it leaves" },
@@ -45,9 +47,4 @@ export default function SessionHeader({ session, busy, onMode, onRunAll, onClose
       )}
     </header>
   );
-}
-
-export function formatDate(isoDate) {
-  if (!isoDate) return "";
-  return new Date(isoDate).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }

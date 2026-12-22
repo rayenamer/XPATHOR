@@ -1,1 +1,1 @@
-"""Thunder-X: natural-language instruction -> tested XPath (see Documentations/DesignV1.md)."""
+"""Thunder-X: natural-language instruction -> tested XPath (see README.md)."""

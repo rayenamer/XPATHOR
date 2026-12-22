@@ -1,19 +1,21 @@
-"""The Thunder-X microservice. Each pipeline box is a folder with its own router, mounted here.
+"""The Thunder-X service: every HTTP endpoint, in one place.
 
-The pipeline endpoints (/sessions, /run) go through thunderx/pipeline.py, so LogsDb records them.
+    POST   /sessions                    open a browser window on a URL
+    POST   /sessions/{id}/navigate      send that window back to a URL
+    DELETE /sessions/{id}               close the window (its history stays)
+    POST   /run                         one instruction -> a verified XPath (thunderx/pipeline.py)
+    GET    /logs/...                    the recorded history (thunderx/logs_db/api.py)
 """
 
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 
 from thunderx import pipeline
-from thunderx.element_finder.api import router as element_finder_router
 from thunderx.logs_db import services as logs_db
 from thunderx.logs_db.api import router as logs_db_router
-from thunderx.nl_parser.api import router as nl_parser_router
 from thunderx.page_extractor import services as page_extractor
-from thunderx.page_extractor.api import router as page_extractor_router
 from thunderx.page_extractor.models import SessionInfo
 
 
@@ -26,10 +28,11 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Thunder-X", version="0.1.0", summary="Natural language -> tested XPath", lifespan=lifespan)
-app.include_router(nl_parser_router)
-app.include_router(page_extractor_router)
-app.include_router(element_finder_router)
 app.include_router(logs_db_router)
+
+
+class NavigateRequest(BaseModel):
+    url: str
 
 
 @app.get("/health")
@@ -37,13 +40,22 @@ def health() -> dict:
     return {"status": "ok"}
 
 
-@app.post("/sessions", response_model=SessionInfo, tags=["pipeline"])
+@app.post("/sessions", response_model=SessionInfo, tags=["sessions"])
 async def open_session(request: pipeline.OpenRequest) -> SessionInfo:
     """Open a browser window on a URL, and record the session under its title."""
     return await pipeline.open_session(request.url, title=request.title, headless=request.headless)
 
 
-@app.delete("/sessions/{session_id}", tags=["pipeline"])
+@app.post("/sessions/{session_id}/navigate", response_model=SessionInfo, tags=["sessions"])
+async def navigate(session_id: str, request: NavigateRequest) -> SessionInfo:
+    """Send the session's window to a URL (Run all starts again from the first page)."""
+    try:
+        return await page_extractor.navigate(session_id, request.url)
+    except page_extractor.SessionNotFound:
+        raise HTTPException(404, f"no session {session_id}")
+
+
+@app.delete("/sessions/{session_id}", tags=["sessions"])
 async def close_session(session_id: str) -> dict:
     """Close the browser window. The session's history stays in LogsDb."""
     try:

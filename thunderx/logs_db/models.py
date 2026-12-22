@@ -7,7 +7,7 @@
     Session     one browser window
     Prompt      one node of the chain: an instruction at a position (1, 2, 3...)
     Run         one execution of a prompt (Run all, Run this step, after an edit...): input, output, timing
-    Step        one line of the run's timeline: which part did what (design §4: find which box failed)
+    Step        one line of the run's timeline: which part did what (to see which part failed)
     Screenshot  the page after the run, as JPEG bytes. Its own table: listing runs never loads images.
 
 Each table only points to its direct parent. Each class is both a Pydantic model and a SQLite table (SQLModel).

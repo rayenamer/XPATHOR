@@ -1,4 +1,4 @@
-"""Write candidate XPaths for one element, most stable first (design step 2). No browser here.
+"""Write candidate XPaths for one element, most stable first. No browser here.
 
     data-testid → id → aria-label / name / placeholder → text → text inside its section → linked label → position
 """

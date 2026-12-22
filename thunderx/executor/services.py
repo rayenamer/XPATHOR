@@ -1,4 +1,4 @@
-"""Core logic: run the XPath on the page, and in act mode, do the action (design step 6).
+"""Core logic: run the XPath on the page, and in act mode, do the action.
 
     1. validate    the XPath, then its alternatives: keep the first that matches only our element
     2. act         click / hover / type / select / check, with browser-use's element actions

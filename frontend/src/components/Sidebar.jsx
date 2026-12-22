@@ -1,4 +1,4 @@
-import { formatDate } from "./SessionHeader.jsx";
+import { formatDate, hostOf } from "../format.js";
 
 // Every recorded session: the open ones (a live browser window), then the past ones.
 export default function Sidebar({ sessions, activeId, apiOnline, onSelect, onHome, onNew }) {
@@ -51,12 +51,4 @@ function SessionGroup({ title, sessions, activeId, onSelect }) {
       ))}
     </>
   );
-}
-
-function hostOf(url) {
-  try {
-    return new URL(url).host;
-  } catch {
-    return url;
-  }
 }

@@ -35,7 +35,6 @@ class PageElement(BaseModel):
 
 
 class PageSnapshot(BaseModel):
-    session_id: str | None = None
     url: str
     title: str
     elements: list[PageElement]
@@ -46,15 +45,3 @@ class SessionInfo(BaseModel):
     url: str
     title: str
 
-
-class OpenSessionRequest(BaseModel):
-    url: str
-    headless: bool = True  # hidden browser: the UI shows the page through screenshots
-
-
-class NavigateRequest(BaseModel):
-    url: str
-
-
-class ExtractRequest(BaseModel):
-    url: str  # a live site, or a saved page: file:///path/to/page.html

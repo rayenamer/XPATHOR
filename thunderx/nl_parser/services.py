@@ -3,7 +3,7 @@
     "Hover over ok under Employee section"
       -> action=hover · target "ok" · hint within "Employee" (section)
 
-Rules only, no AI (design rule 2: cheapest method first).
+Rules only, no AI: the cheapest method first.
 
 The four steps run left to right on the sentence:
 
